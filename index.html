@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Quality Analyzer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 Audio Quality Analyzer</h1>
+            <p>Analyze audio quality using ML/AI metrics</p>
+        </header>
+
+        <main>
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <div class="upload-box">
+                    <h2>Test Audio</h2>
+                    <input type="file" id="testAudio" accept="audio/*" required>
+                    <label for="testAudio" class="file-label">
+                        <span class="file-icon">📁</span>
+                        <span class="file-text">Choose Audio File</span>
+                    </label>
+                    <p class="file-name" id="testFileName">No file chosen</p>
+                </div>
+
+                <div class="upload-box optional">
+                    <h2>Reference Audio <span class="badge">Optional</span></h2>
+                    <input type="file" id="refAudio" accept="audio/*">
+                    <label for="refAudio" class="file-label">
+                        <span class="file-icon">📁</span>
+                        <span class="file-text">Choose Reference File</span>
+                    </label>
+                    <p class="file-name" id="refFileName">No file chosen</p>
+                </div>
+            </section>
+
+            <button id="analyzeBtn" class="analyze-btn" disabled>Analyze Audio</button>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Analyzing audio...</p>
+            </div>
+
+            <!-- Waveform Preview -->
+            <section id="waveformSection" class="waveform-section hidden">
+                <h2>📊 Audio Waveform</h2>
+                <img id="waveformImage" src="" alt="Audio Waveform">
+            </section>
+
+            <!-- Transformation Controls -->
+            <section id="transformSection" class="transform-section hidden">
+                <h2>🎛️ Audio Transformations</h2>
+                <div class="transform-controls">
+                    <!-- Noise Reduction -->
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="noiseReduction" checked>
+                            Noise Reduction
+                        </label>
+                    </div>
+                    <div class="control-subgroup" id="noiseControls">
+                        <div class="control-group">
+                            <label for="noiseIntensity">Intensity: <span id="noiseIntensityValue">50</span>%</label>
+                            <input type="range" id="noiseIntensity" min="0" max="100" value="50" step="1">
+                        </div>
+                        <div class="control-group">
+                            <button id="autoNoiseBtn" class="secondary-btn">Auto Detect & Remove Noise</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Silent Section Detection -->
+                    <div class="control-group">
+                        <button id="detectSilenceBtn" class="secondary-btn">Detect Silent Sections</button>
+                        <div id="silenceInfo" class="info-box hidden"></div>
+                    </div>
+                    
+                    <!-- Gain Control -->
+                    <div class="control-group">
+                        <label for="gainSlider">Gain: <span id="gainValue">6</span> dB</label>
+                        <input type="range" id="gainSlider" min="-12" max="15" value="6" step="0.5">
+                    </div>
+                    
+                    <!-- Compression -->
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="compressionEnable" checked>
+                            Compression
+                        </label>
+                    </div>
+                    <div class="control-subgroup" id="compressionControls">
+                        <div class="control-group">
+                            <label for="thresholdSlider">Threshold: <span id="thresholdValue">-20</span> dB</label>
+                            <input type="range" id="thresholdSlider" min="-40" max="-5" value="-20" step="1">
+                        </div>
+                        <div class="control-group">
+                            <label for="ratioSlider">Ratio: <span id="ratioValue">4.0</span>:1</label>
+                            <input type="range" id="ratioSlider" min="1" max="10" value="4" step="0.5">
+                        </div>
+                    </div>
+                    
+                    <!-- Parametric EQ -->
+                    <h3 style="margin-top: 20px;">Parametric EQ</h3>
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="showQControls">
+                            Show Q Factor Controls (Advanced)
+                        </label>
+                    </div>
+                    <div class="eq-bands">
+                        <div class="eq-band">
+                            <label>Bass (100Hz)</label>
+                            <input type="range" id="eqBass" min="-12" max="12" value="0" step="0.5">
+                            <span id="eqBassValue">0</span> dB
+                            <div class="q-control hidden">
+                                <label>Q: <span id="qBassValue">1.0</span></label>
+                                <input type="range" id="qBass" min="0.5" max="5.0" value="1.0" step="0.1">
+                            </div>
+                        </div>
+                        <div class="eq-band">
+                            <label>Low-Mid (400Hz)</label>
+                            <input type="range" id="eqLowMid" min="-12" max="12" value="0" step="0.5">
+                            <span id="eqLowMidValue">0</span> dB
+                            <div class="q-control hidden">
+                                <label>Q: <span id="qLowMidValue">1.0</span></label>
+                                <input type="range" id="qLowMid" min="0.5" max="5.0" value="1.0" step="0.1">
+                            </div>
+                        </div>
+                        <div class="eq-band">
+                            <label>Mid (1kHz)</label>
+                            <input type="range" id="eqMid" min="-12" max="12" value="0" step="0.5">
+                            <span id="eqMidValue">0</span> dB
+                            <div class="q-control hidden">
+                                <label>Q: <span id="qMidValue">0.7</span></label>
+                                <input type="range" id="qMid" min="0.5" max="5.0" value="0.7" step="0.1">
+                            </div>
+                        </div>
+                        <div class="eq-band">
+                            <label>High-Mid (3kHz)</label>
+                            <input type="range" id="eqHighMid" min="-12" max="12" value="0" step="0.5">
+                            <span id="eqHighMidValue">0</span> dB
+                            <div class="q-control hidden">
+                                <label>Q: <span id="qHighMidValue">1.0</span></label>
+                                <input type="range" id="qHighMid" min="0.5" max="5.0" value="1.0" step="0.1">
+                            </div>
+                        </div>
+                        <div class="eq-band">
+                            <label>Treble (8kHz)</label>
+                            <input type="range" id="eqTreble" min="-12" max="12" value="0" step="0.5">
+                            <span id="eqTrebleValue">0</span> dB
+                            <div class="q-control hidden">
+                                <label>Q: <span id="qTrebleValue">1.0</span></label>
+                                <input type="range" id="qTreble" min="0.5" max="5.0" value="1.0" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="applyTransformBtn" class="transform-btn">Apply Transformations</button>
+                </div>
+            </section>
+
+            <!-- Transform Results -->
+            <section id="transformResultsSection" class="transform-results hidden">
+                <h2>Before / After Comparison</h2>
+                <div class="comparison-images">
+                    <img id="transformWaveform" src="" alt="Waveform Comparison">
+                    <img id="transformFrequency" src="" alt="Frequency Response">
+                </div>
+                <audio id="transformedAudio" controls></audio>
+                <button id="downloadTransformedBtn" class="download-btn">Download Transformed Audio</button>
+            </section>
+
+            <!-- Results Section -->
+            <section id="resultsSection" class="results-section hidden">
+                <h2>Analysis Results</h2>
+
+                <!-- Metadata -->
+                <div class="card">
+                    <h3>📊 Audio Information</h3>
+                    <div class="metric-grid">
+                        <div class="metric">
+                            <span class="label">Duration:</span>
+                            <span class="value" id="duration">-</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">Sample Rate:</span>
+                            <span class="value" id="sampleRate">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signal Quality -->
+                <div class="card">
+                    <h3>🎚️ Signal Quality</h3>
+                    <div class="metric-list">
+                        <div class="metric-row">
+                            <span class="label">SNR (Signal-to-Noise Ratio):</span>
+                            <span class="value" id="snr">-</span>
+                            <span class="unit">dB</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="snrBar"></div>
+                        </div>
+                        <p class="hint">Higher is better. >30dB = excellent, 20-30 = good, <10 = poor</p>
+
+                        <div class="metric-row">
+                            <span class="label">Dynamic Range:</span>
+                            <span class="value" id="dynamicRange">-</span>
+                            <span class="unit">dB</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="dynamicBar"></div>
+                        </div>
+                        <p class="hint">>60dB = professional, 40-60 = consumer, <40 = compressed</p>
+
+                        <div class="metric-row">
+                            <span class="label">Clipping Ratio:</span>
+                            <span class="value" id="clipping">-</span>
+                        </div>
+                        <div class="progress-bar danger">
+                            <div class="progress-fill" id="clippingBar"></div>
+                        </div>
+                        <p class="hint">0 = no distortion, >0.01 = significant clipping</p>
+                    </div>
+                </div>
+
+                <!-- Perceptual Quality (only with reference) -->
+                <div class="card" id="perceptualCard">
+                    <h3>🎧 Perceptual Quality</h3>
+                    <div class="metric-list">
+                        <div class="metric-row">
+                            <span class="label">PESQ Score:</span>
+                            <span class="value" id="pesq">-</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="pesqBar"></div>
+                        </div>
+                        <p class="hint">Speech quality: 4-4.5 = excellent, 3-4 = good, 2-3 = fair, <2 = poor</p>
+
+                        <div class="metric-row">
+                            <span class="label">STOI Score:</span>
+                            <span class="value" id="stoi">-</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="stoiBar"></div>
+                        </div>
+                        <p class="hint">Intelligibility: >0.9 = excellent, 0.7-0.9 = good, <0.7 = poor</p>
+                    </div>
+                </div>
+
+                <!-- Basic Metrics -->
+                <div class="card">
+                    <h3>📈 Basic Metrics</h3>
+                    <div class="metric-list">
+                        <div class="metric-row">
+                            <span class="label">RMS Energy:</span>
+                            <span class="value" id="rmsEnergy">-</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="label">Spectral Centroid:</span>
+                            <span class="value" id="spectralCentroid">-</span>
+                            <span class="unit">Hz</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="label">Zero Crossing Rate:</span>
+                            <span class="value" id="zcr">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Download Button -->
+                <button id="downloadBtn" class="download-btn">Download Full Results (JSON)</button>
+            </section>
+
+            <!-- Info Section -->
+            <section class="info-section">
+                <h2>ℹ️ How to Use</h2>
+                <ol>
+                    <li><strong>Upload test audio:</strong> The audio file you want to analyze</li>
+                    <li><strong>Upload reference (optional):</strong> Clean version for comparison (enables PESQ/STOI)</li>
+                    <li><strong>Click Analyze:</strong> Wait for processing to complete</li>
+                    <li><strong>View results:</strong> Check quality metrics and download full JSON</li>
+                </ol>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
