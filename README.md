@@ -9,15 +9,6 @@ A comprehensive Python tool for calculating ML/AI-based audio quality metrics.
 pip install -r requirements.txt
 ```
 
-2. **For some advanced metrics, you may need additional packages:**
-```bash
-# Optional: For more advanced speech metrics
-pip install speechbrain
-
-# Optional: For transformer-based metrics
-pip install sentence-transformers
-```
-
 ## Quick Start
 
 ### Command Line Usage
